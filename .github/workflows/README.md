@@ -49,7 +49,13 @@ The `channel` and `version-mode` inputs select the version model:
   `0.0.0-dev` suite-owned images, so charts that default image tags to
   `.Chart.AppVersion` stay on the rolling image alias. Per-commit image tags
   remain inside the image packages as traceability artifacts; a development
-  chart never selects them.
+  chart never selects them. Because the floating version itself carries no
+  source commit, every development archive stamps the full caller
+  `GITHUB_SHA` into the Chart.yaml annotation
+  `org.opencontainers.image.revision` during normalization. The annotation is
+  asserted fail-closed after packaging and is how downstream acceptance
+  recovers the exact, reproducible verifier checkout without a hand-managed
+  commit variable; release archives are never stamped this way.
 
 Product chart sources keep the `0.0.0-dev` placeholder; callers never pass a
 release version and no `VERSION` file is introduced. Upstream wrappers instead
@@ -83,6 +89,20 @@ anonymous pull before referencing it from public installation documentation.
 | `version-mode` | no | `product` (default) injects channel versions; `upstream` preserves wrapper metadata and is release-only |
 | `values-files` | no | Newline-separated committed placeholder values files for lint/render checks |
 | `set-values` | no | Newline-separated render-only `key=value` placeholders; never real secrets |
+
+### Local verification
+
+`tests/local-publish-e2e.sh` exercises the real packaging functions on a
+throwaway `registry:2` container (no GHCR access needed): it extracts
+`normalize_chart_package` directly from this workflow, then verifies revision
+stamping, byte-deterministic no-op packaging, the untouched release path,
+fail-closed revision validation, and byte-identical pullback through both the
+`helm push` and ORAS force-replace publication paths. Run it with Docker,
+Helm, ORAS and PyYAML available:
+
+```bash
+tests/local-publish-e2e.sh
+```
 
 ### Caller examples
 
