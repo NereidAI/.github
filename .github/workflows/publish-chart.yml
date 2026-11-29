@@ -249,12 +249,43 @@ jobs:
           # checkouts/runs. helm package embeds the working tree's file mtimes,
           # which would otherwise make an unchanged chart compare different and
           # defeat the floating-tag no-op path. Mirrors the NereidForge
-          # 03_package-charts.sh normalization.
+          # 03_package-charts.sh normalization. A non-empty source_revision
+          # (development channel only) stamps the OCI revision annotation into
+          # Chart.yaml inside the archive, giving a floating 0.0.0-dev chart an
+          # immutable, verifiable link to its exact source commit.
           normalize_chart_package() {
-            local archive="$1" name="$2" tree
+            local archive="$1" name="$2" source_revision="${3:-}" tree chart_file
             tree="$(mktemp -d)"
             tar -xzf "${archive}" -C "${tree}"
-            test -f "${tree}/${name}/Chart.yaml"
+            chart_file="${tree}/${name}/Chart.yaml"
+            test -f "${chart_file}"
+            if [[ -n "${source_revision}" ]]; then
+              CHART_FILE="${chart_file}" SOURCE_REVISION="${source_revision}" python3 - <<'PY' || return 1
+          import os
+          import re
+
+          import yaml
+
+          path = os.environ["CHART_FILE"]
+          revision = os.environ["SOURCE_REVISION"]
+          if not re.fullmatch(r"[0-9a-f]{40}", revision):
+              raise SystemExit(f"invalid source revision for chart: {revision!r}")
+          with open(path, encoding="utf-8") as stream:
+              chart = yaml.safe_load(stream)
+          if not isinstance(chart, dict):
+              raise SystemExit("Chart.yaml did not parse to a mapping")
+          annotations = chart.setdefault("annotations", {})
+          previous = annotations.get("org.opencontainers.image.revision")
+          if previous is not None and previous != revision:
+              raise SystemExit(
+                  "refusing to overwrite existing source revision "
+                  f"{previous!r} with {revision!r}"
+              )
+          annotations["org.opencontainers.image.revision"] = revision
+          with open(path, "w", encoding="utf-8") as stream:
+              yaml.safe_dump(chart, stream, sort_keys=False, default_flow_style=False)
+          PY
+            fi
             rm -f "${archive}"
             tar --sort=name --mtime="@0" --owner=0 --group=0 \
               --numeric-owner -czf "${archive}" -C "${tree}" "${name}"
@@ -468,12 +499,36 @@ jobs:
             helm package "${package_args[@]}"
             package="${package_dir}/${CHART_NAME}-${version}.tgz"
             test -f "${package}"
-            normalize_chart_package "${package}" "${CHART_NAME}"
+            if [[ "${CHANNEL}" == "development" ]]; then
+              test "${version}" = "0.0.0-dev"
+              normalize_chart_package "${package}" "${CHART_NAME}" "${GITHUB_SHA}"
+            else
+              normalize_chart_package "${package}" "${CHART_NAME}"
+            fi
             metadata="$(helm show chart "${package}")"
             actual_version="$(awk '/^version:/ {print $2; exit}' <<< "${metadata}")"
             actual_app_version="$(awk '/^appVersion:/ {print $2; exit}' <<< "${metadata}" | tr -d '\"')"
             test "${actual_version}" = "${version}"
             test "${actual_app_version}" = "${app_version}"
+            if [[ "${CHANNEL}" == "development" ]]; then
+              # The floating tag carries no source commit in its version, so the
+              # exact source revision must travel inside the archive. Downstream
+              # acceptance derives its verifier checkout from this annotation.
+              actual_revision="$(SOURCE_METADATA="${metadata}" python3 - <<'PY'
+          import os
+          import yaml
+
+          chart = yaml.safe_load(os.environ["SOURCE_METADATA"])
+          print((chart.get("annotations") or {}).get(
+              "org.opencontainers.image.revision", ""))
+          PY
+              )"
+              [[ "${actual_revision}" =~ ^[0-9a-f]{40}$ && \
+                 "${actual_revision}" == "${GITHUB_SHA}" ]] || {
+                echo "::error::Development chart must carry org.opencontainers.image.revision=${GITHUB_SHA}" >&2
+                exit 1
+              }
+            fi
             rendered="${RUNNER_TEMP}/${CHART_NAME}-${version}.yaml"
             helm template "${CHART_NAME}" "${package}" "${values_args[@]}" >"${rendered}"
             python3 - "${rendered}" "${app_version}" <<'PY'
