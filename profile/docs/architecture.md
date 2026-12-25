@@ -7,69 +7,96 @@ the full diagram and its explanations, so they have a stable URL for discussions
 ## Full Architecture Diagram
 
 ```
-                                                      Industry applications · domain solutions
-┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
-      ┌────────────────────────────┐        ┌────────────────────────────┐        ┌────────────────────────────┐
-      │       NereidFactory        │        │       NereidSentinel       │        │       NereidMedical        │
-      │    smart manufacturing     │        │  video & image analytics   │        │      medical insights      │
-      └────────────────────────────┘        └────────────────────────────┘        └────────────────────────────┘
-                    │                                     │                                     │
-                 consume platform via portal · SSO · gateway
-                    ┬─────────────────────────────────────┼─────────────────────────────────────┬
-                                                       Private platform · cloud / central DC
-                                                Commercial · enterprise-grade · separately licensed
-════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-                                                     Open source · Apache-2.0 community edition
-  ┌────────────────────────────┐            ┌────────────────────────────┐            ┌────────────────────────────┐
-  │       NereidIdentity       │◀──────────▶│        NereidSphere        │◀───────────│        NereidMobile        │
-  │     SSO · auth · RBAC      │            │  portal · gateway · glue   │            │ app · WeChat Mini Program  │
-  └─────────────┴──────────────┘            └─────────────┴──────────────┘            └─────────────┴──────────────┘
-                ┼─────────────────────────────────────┬───┴─────────────────────────────────┬───────┴─────────────────────────────┬
-                │                                     │                                     │                                     │
-  ┌─────────────┬──────────────┐        ┌─────────────┬──────────────┐        ┌─────────────┬──────────────┐        ┌─────────────┬──────────────┐
-  │        NereidForge         │ models │       NereidHorizon        │        │         NereidLink         │        │        NereidPilot         │
-  │   model factory · train    │ ─────▶ │     edge distribution      │        │       device access        │        │   what to do · cloud LLM   │
-  │optimize · evaluate · store │        │ policy rollout · delivery  │        │rules · alerts · dashboards │        │  Sage-gated Plan dispatch  │
-  └─────────────▲──────────────┘        └─────────────▼──────────────┘        └─────────────▲──────────────┘        └─────────────┬──────────────┘
-                └◀ data ──────────────────────────────┼────────────────────────────────────▶┼─────────────────────────────────────┴
-┈┈┈┈┈┈ WAN · intermittent links ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┴┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┼┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-        telemetry: secure mTLS · store-and-forward                                          │
-  SSO · portal · mgmt over WAN                distributes NereidEdge + apps / models (OTA)  │
-                         Site / field · local LAN (low latency)                             │
-  ┌────────────────────────┐ commands ┌──────────────────────┐                ┌─────────────┴────────────┐
-  │      NereidFleet       │─────────▶│     NereidRobot      │                │        NereidEdge        │
-  │    task scheduling     │          │     AMR · legged     │                │    zero-touch · mTLS     │
-  │    traffic control     │◀─────────│ + built-in robot DS  │                │    store-and-forward     │
-  │   dashboard · teleop   │  state   │                      │                │      local autonomy      │
-  └────────────────────────┘          └──────────┬───────────┘                └─────────────┬────────────┘
-  real-time low-latency LAN control loop         │                                          │
-                 ┌──────────── data ─────────────┘                                          │
-                 │                                                                          └───── models ↓ · events ↑ ──────┬
-                 │                                                                                                           │
-       ╭╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮    ┌────────────────────────┐    ┌──────────────────────────┐    ┌─────────────┬──────────────┐
-       ┆    EdgeX Core + Device Services    ┆ ──▶│       NereidSage       │◀──▶│       NereidAgent        │    │      NereidInference       │
-       ┆       onvif · mqtt · modbus        ┆◀── │ edge JDM decision gate │    │    EdgeX App Service     │    │     camera · KServe v2     │
-       ┆           rest · opc-ua            ┆    │ versioned · auditable  │    │  MCP · local predictors  │    │     decode → EdgeX bus     │
-       ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╌╌▲╌╌╌╌╌╯    └────────────────────────┘    └──────────────────────────┘    ├─────────────▲──────────────┘
-             data ↑      │            │                                                                        │ frames ↑    │
-                         │            └◀── structured events (async) · decoded results to EdgeX core / bus ────┘             │
-       ╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮                                                                  ╭╌╌╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮
-       ┆        PLC · meters · RFID         ┆                                                                  ┆     sensors · cameras      ┆
-       ┆           field devices            ┆                                                                  ┆       field gateways       ┆
-       ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┴╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯                                                                  ╰╌╌╌╌╌╌╌╌╌╌╌╌╌┴╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯
+                                  Industry applications · domain solutions
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│ NereidFactory        │    │ NereidSentinel       │    │ NereidMedical        │
+│ smart manufacturing  │    │ video & image        │    │ medical insights     │
+│                      │    │ analytics            │    │                      │
+└──────────────────────┘    └──────────────────────┘    └──────────────────────┘
+           │                           │                           │
+                                consume platform via portal · SSO · gateway
+           └───────────────────────────┴───────────────────────────┘
 
-  ──▶ data / artifacts / telemetry · feedback loop
-  ▼▲ real-time low-latency LAN link (commands / state)
-  ┈▶ SSO · portal · management plane over WAN
-  ◀ NereidMobile (app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
-  ▼ NereidEdge itself, apps and models distributed by NereidHorizon (OTA)
-  ◆ device-inference (NereidInference): frames → KServe v2/OpenAI → EdgeX events
-  ◀── async structured events: NereidInference publishes decoded results back to EdgeX core / message bus
-  ◆ agent layer (shown above): NereidPilot plans in cloud; Sage-verified Plans ride the
-    cloud bus to NereidLink. NereidSage is the edge JDM gate directly beside EdgeX core,
-    with NereidAgent the adjacent EdgeX App Service (EdgeX↔Sage↔Agent bus arrows); the
-    double Sage gate (pre-dispatch + edge write re-eval) follows the contract — sequence below
-  ╭╌╌╮ dashed box = external: upstream EdgeX core & device services, physical devices
+                                   Private platform · cloud / central DC
+                            Commercial · enterprise-grade · separately licensed
+════════════════════════════════════════════════════════════════════════════════════════════════════════════
+                                 Open source · Apache-2.0 community edition
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│ NereidIdentity       │◀──▶│ NereidSphere         │◀───│ NereidMobile         │
+│ SSO · auth · RBAC    │    │ portal · gateway     │    │ app · WeChat         │
+│                      │    │ glue                 │    │ Mini Program         │
+└──────────────────────┘    └──────────────────────┘    └──────────────────────┘
+           │                           │                           │
+           ├───────────────────────────┼───────────────────────────┼───────────────────────────┬
+           │                           │                           │                           │
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│ NereidForge          │    │ NereidHorizon        │    │ NereidLink           │    │ NereidPilot          │
+│ model factory        │    │ edge distribution    │    │ device access        │    │ what to do           │
+│ train · optimize     │    │ policy rollout       │    │ rules · alerts       │    │ cloud LLM            │
+│ evaluate · store     │    │ delivery             │    │ dashboards           │    │ Sage-gated Plan      │
+│                      │    │                      │    │                      │    │ dispatch             │
+└──────────────────────┘    └──────────────────────┘    └──────────┬───────────┘    └──────────────────────┘
+  Forge ── models ──▶ Horizon                                      │  Link ◀── Sage-gated Plans ── Pilot
+  Forge ◀── data · feedback loop ── Link                           │
+  Horizon ── OTA ──▶ NereidEdge + apps / models                    │
+┈┈┈┈┈┈ WAN · intermittent links ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┼┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+        telemetry: secure mTLS · store-and-forward                 ▼
+  SSO · portal · mgmt over WAN                                     │
+  Site / field · local LAN (low latency)                           │
+                                                                   │
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────┬───────────┐
+│ NereidFleet          │    │ NereidRobot          │    │ NereidEdge           │
+│ task scheduling      │───▶│ AMR · legged         │    │ zero-touch · mTLS    │
+│ traffic control      │◀───│ built-in robot DS    │    │ store-and-forward    │
+│ dashboard · teleop   │    │                      │    │ local autonomy       │
+└──────────────────────┘    └──────────┬───────────┘    └─┬─────────────────┬──┘
+  LAN loop: commands ▶ / state ◀       │ data             │                 │
+                                       └─────▶┐           │                 │ models ↓ · events ↑
+                                              │           │                 └─────────────────────┐
+                                              │           │ relay ↓ to EdgeX                      │
+                                              │           │                                       │
+              ┌──────────────────────┐    ╭╌╌╌┬╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╮    ┌──────────────────────┐    │
+              │ NereidSage           │    ┆ EdgeX Core +         ┆    │ NereidAgent          │    │
+              │ edge JDM gate        │    ┆ Device Services      ┆    │ EdgeX App Service    │    │
+              │ versioned ·          │◀──▶┆ onvif · mqtt         ┆◀──▶│ MCP · local          │    │
+              │ auditable            │    ┆ modbus · rest        ┆    │ predictors           │    │
+              │                      │    ┆ opc-ua               ┆    │                      │    │
+              └──────────────────────┘    ╰╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌┬╌╌╌╌╯    └──────────────────────┘    │
+                                                      │     │                                     │
+                                                      │     └─◀───────────────────┐               │
+        structured events (async) → EdgeX bus         │                           │               │
+                                                      │                           │               │
+                                                      │               ┌───────────┬──────────┐    │
+                                                      │               │ NereidInference      │    │
+                                                      │               │ streaming frames     │    │
+                                                      │               │ RTSP / MJPEG         │◀───┘
+                                                      │               │ small LLMs           │
+                                                      │               │ (<1B parameters)     │
+                                                      │               └───────────┬──────────┘
+                                                      │                           │
+                                                      │                           │
+                                             data ↑   │                           │ frames ↑
+                                                      ▲                           ▲
+                                          ╭╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╮    ╭╌╌╌╌╌╌╌╌╌╌╌┬╌╌╌╌╌╌╌╌╌╌╮
+                                          ┆ PLC · meters · RFID  ┆    ┆ sensors · cameras    ┆
+                                          ┆ field devices        ┆    ┆ field gateways       ┆
+                                          ┆                      ┆    ┆                      ┆
+                                          ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯    ╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯
+──▶ data / artifacts / telemetry · feedback loop; vertical arrows show models ↓ and events ↑
+NereidEdge ── command_task / forwarder downlink relay ──▶ EdgeX core / message bus
+NereidAgent ◀──▶ EdgeX core / message bus as an EdgeX App Service; Sage ↔ EdgeX uses the bus too
+◀──▶ request / state / bus exchange; ▼▲ real-time low-latency LAN link (commands / state)
+┈▶ WAN path: SSO · portal · management plane, telemetry mTLS, store-and-forward, and OTA
+◀ NereidMobile (app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
+▼ NereidEdge itself, apps and models distributed by NereidHorizon (OTA)
+◆ NereidInference: streaming media and small LLMs (<1B; 0.5B / 0.6B / 0.8B / 1B class); decoded EdgeX events
+◀── async structured events: NereidInference publishes decoded results back to EdgeX core / message bus
+◆ agent layer: NereidPilot plans in cloud; Sage-verified Plans ride the cloud bus to NereidLink;
+  NereidSage is the edge JDM gate directly beside EdgeX core, with NereidAgent the adjacent EdgeX
+  App Service (EdgeX↔Sage↔Agent bus arrows). The double Sage gate (pre-dispatch + edge write
+  re-eval) follows the contract — sequence below.
+╭╌╌╮ dashed box = external: upstream EdgeX core & device services, physical devices
 ```
 
 Each product owns its domain end to end — its own UI, APIs, and release cycle. The suite layer is

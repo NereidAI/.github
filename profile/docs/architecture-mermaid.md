@@ -65,9 +65,10 @@ flowchart TB
             EdgeX["<b>EdgeX Core + Device Services</b><br/>onvif · mqtt · modbus · rest · opc-ua"]
             Sage["<b>NereidSage</b><br/>edge JDM decision gate · versioned · auditable"]
             Agent["<b>NereidAgent</b><br/>EdgeX App Service · MCP · local predictors"]
-            Inference["<b>NereidInference</b><br/>camera · KServe v2 · decode → EdgeX bus"]
+            Inference["<b>NereidInference</b><br/>streaming frames · RTSP / MJPEG<br/>small LLMs (&lt;1B; 0.5B / 0.6B / 0.8B / 1B class)<br/>decode → EdgeX bus"]
             EdgeX <--> Sage
             Sage <--> Agent
+            Agent <-->|"EdgeX App Service · core / message bus"| EdgeX
             Agent ~~~ Inference
             Inference -- "structured events (async) · decoded results → EdgeX message bus / core" --> EdgeX
         end
