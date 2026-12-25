@@ -79,7 +79,7 @@ with no internet access and to keep every byte inside the customer perimeter:
 
 ## Product Suite
 
-Two thin suite services tie the family together; eight domain products do the work. Every domain
+Two thin suite services tie the family together; the domain products below do the work. Every domain
 product is a complete system that can run on its own — the suite services only federate them.
 **NereidOverview**, listed first, is not a service at all: it is the documentation-only entry
 point for newcomers and deployers (see [Start Here](#start-here)).
@@ -97,6 +97,9 @@ point for newcomers and deployers (see [Start Here](#start-here)).
 | **NereidFleet** | Robot fleet management — multi-robot task scheduling, traffic coordination, a live operations dashboard, and teleoperation, from wheeled AMRs to legged robots. |
 | [**NereidRobot**](https://github.com/NereidAI/NereidRobot) | On-robot runtime for wheeled AMRs and legged robots — local autonomy on the vehicle and a built-in EdgeX device service that reports robot state and accepts dispatched tasks from NereidFleet over the low-latency LAN. |
 | **NereidMobile** | The operator's window into NereidLink — mobile app and WeChat Mini Program: sign in through NereidIdentity, browse your devices' live telemetry and dashboards, lightweight time-series chart analysis, and alert delivery to your phone. |
+| [**NereidPilot**](https://github.com/NereidAI/NereidPilot) | Cloud planning — decides **what to do**: turns intents from business applications into Plans, evaluates them through NereidSage, and dispatches approved Plans through NereidLink. Model access via a cloud predictor list only. |
+| [**NereidAgent**](https://github.com/NereidAI/NereidAgent) | Edge execution — decides **how to do it**: an EdgeX App Service that executes approved Plans through the four Device Connect meta-tools, using local predictors only. No cloud model access, no re-planning. |
+| [**NereidSage**](https://github.com/NereidAI/NereidSage) | Deterministic decision gate — decides **whether it may be done**: an EdgeX App Service embedding the Zen decision engine (JDM) for auditable, versioned rule evaluation and decision support for agents. |
 
 ## How It Fits Together
 
@@ -108,7 +111,11 @@ features, and both are optional for single-product deployments.
 The closed loop runs from edge data collection (NereidEdge) through the multi-silicon model
 factory (NereidForge) and large-scale edge distribution (NereidHorizon) to edge inference
 (NereidInference) and feedback (NereidLink); NereidFleet and NereidRobot cover robot operations,
-and NereidMobile is the operator's thin client. The commercial industry solutions sit on top of
+and NereidMobile is the operator's thin client. Above the data plane sits the agent layer:
+**NereidPilot** (cloud — what to do), **NereidAgent** (edge — how to do it), and
+**NereidSage** (deterministic gate — whether it may be done). Pilot owns the shared execution
+contract; Agent implements it with local predictors only, and every Plan passes Sage before
+dispatch. The commercial industry solutions sit on top of
 this open-source platform and are licensed separately.
 
 The full architecture diagram — the commercial/open-source boundary, the WAN and field-LAN zones,
