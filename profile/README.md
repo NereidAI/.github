@@ -121,7 +121,9 @@ this open-source platform and are licensed separately.
 The full architecture diagram — the commercial/open-source boundary, the WAN and field-LAN zones,
 line-style and legend semantics, and the external EdgeX and physical-device boxes — together with
 component-level explanations lives in
-**[Architecture: How It Fits Together](docs/architecture.md)**.
+**[Architecture: How It Fits Together](docs/architecture.md)**. The same topology and Agent Layer
+flow are also available as GitHub-rendered Mermaid sources in
+**[Architecture Diagrams](docs/architecture-mermaid.md)**.
 
 ## Community vs Enterprise
 
