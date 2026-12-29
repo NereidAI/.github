@@ -9,9 +9,9 @@ notes, see [Architecture — How NereidAI Fits Together](architecture.md).
 
 ## Full Architecture Diagram
 
-A top-to-bottom view of the industry applications, operator clients, portal
-and cloud product tiers, the central-to-site network, the site control loop,
-the Edge runtime, and field devices. NereidEdge is the site MQTT gateway and relays northbound
+A top-to-bottom view of the industry applications (including the commercial
+operator client NereidMobile), portal and cloud product tiers, the central-to-site
+network, the site control loop, the Edge runtime, and field devices. NereidEdge is the site MQTT gateway and relays northbound
 downlinks into EdgeX core / the EdgeX message bus. NereidSage and NereidAgent
 are EdgeX App Services on that bus, and NereidInference publishes decoded
 structured events back to EdgeX.
@@ -23,11 +23,8 @@ flowchart TB
         Factory["<b>NereidFactory</b><br/>smart manufacturing"]
         Sentinel["<b>NereidSentinel</b><br/>video and image analytics"]
         Medical["<b>NereidMedical</b><br/>medical insights"]
-        Factory ~~~ Sentinel ~~~ Medical
-    end
-
-    subgraph MOB["Operator clients — commercial · separately licensed"]
         Mobile["<b>NereidMobile</b><br/>app · WeChat Mini Program<br/>operator's window into Link"]
+        Factory ~~~ Sentinel ~~~ Medical ~~~ Mobile
     end
 
     subgraph PORTAL["Private platform · cloud / central DC — open-source Apache-2.0 core — Portal tier"]
@@ -89,7 +86,6 @@ flowchart TB
     end
 
     IND -- "consume platform via portal · SSO · gateway" --> PORTAL
-    MOB -- "consume platform via portal · SSO · gateway" --> PORTAL
     PORTAL -- "Sphere glue: portal · API gateway · event glue; Identity SSO/RBAC for all products" --> PROD
     PROD -- "Link ↔ northbound MQTT / command_task downlinks · Horizon OTA of NereidEdge + apps / models" --> NET
     NET ~~~ CONTROL
@@ -109,7 +105,6 @@ flowchart TB
     class FSp1,FSp2 hidden
 
     style IND fill:#fff7ed,stroke:#b45309,color:#7c2d12
-    style MOB fill:#fff7ed,stroke:#b45309,color:#7c2d12
     style PORTAL fill:#f0fdfa,stroke:#0d9488,color:#134e4a
     style PROD fill:#eff6ff,stroke:#3367d6,color:#1e3a8a
     style CONTROL fill:#f5f3ff,stroke:#7c3aed,color:#3b0764

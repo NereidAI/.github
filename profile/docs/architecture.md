@@ -9,22 +9,14 @@ the full diagram and its explanations, so they have a stable URL for discussions
 ```
                                   Industry applications · domain solutions — commercial · separately licensed
 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
-┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
-│ NereidFactory        │    │ NereidSentinel       │    │ NereidMedical        │
-│ smart manufacturing  │    │ video & image        │    │ medical insights     │
-│                      │    │ analytics            │    │                      │
-└──────────────────────┘    └──────────────────────┘    └──────────────────────┘
-           │                           │                           │
+┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
+│ NereidFactory        │    │ NereidSentinel       │    │ NereidMedical        │    │ NereidMobile         │
+│ smart manufacturing  │    │ video & image        │    │ medical insights     │    │ app · WeChat         │
+│                      │    │ analytics            │    │                      │    │ Mini Program         │
+└──────────────────────┘    └──────────────────────┘    └──────────────────────┘    └──────────────────────┘
+           │                           │                           │                           │
                                 consume platform via portal · SSO · gateway
-           └───────────────────────────┴───────────────────────────┘
-
-                            Operator clients — commercial · separately licensed
-┌──────────────────────┐
-│ NereidMobile         │
-│ app · WeChat         │
-│ Mini Program         │
-└──────────────────────┘
-           │ consume platform via portal · SSO · gateway
+           └───────────────────────────┴───────────────────────────┴───────────────────────────┘
            ▼
                                    Private platform · cloud / central DC
 ════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -95,7 +87,7 @@ NereidEdge ── command_task / forwarder downlink relay ──▶ EdgeX core /
 NereidAgent ◀──▶ EdgeX core / message bus as an EdgeX App Service; Sage ↔ EdgeX uses the bus too
 ◀──▶ request / state / bus exchange; ▼▲ real-time low-latency LAN link (commands / state)
 ┈▶ WAN path: SSO · portal · management plane, telemetry mTLS, store-and-forward, and OTA
- ◀ NereidMobile (operator client — commercial; app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
+ ◀ NereidMobile (commercial; app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
 ▼ NereidEdge itself, apps and models distributed by NereidHorizon (OTA)
 ◆ NereidInference: streaming media and small LLMs (<1B; 0.5B / 0.6B / 0.8B / 1B class); decoded EdgeX events
 ◀── async structured events: NereidInference publishes decoded results back to EdgeX core / message bus
@@ -111,9 +103,10 @@ deliberately thin: NereidSphere provides the common portal, API gateway, and cro
 glue, while NereidIdentity owns authentication and access control. Neither duplicates a product's
 features, and both are optional for single-product deployments.
 
-NereidMobile is the operator's thin client, drawn as a standalone commercial node: a mobile app
-and WeChat Mini Program that authenticates through NereidIdentity, reads device telemetry and
-dashboards from NereidLink, and delivers alerts — without running any domain logic of its own.
+NereidMobile is the operator's thin client, drawn in the industry applications row as a
+commercial, separately licensed client: a mobile app and WeChat Mini Program that
+authenticates through NereidIdentity, reads device telemetry and dashboards from
+NereidLink, and delivers alerts — without running any domain logic of its own.
 It is separately licensed and not part of the open-source community edition (owner decision,
 2026-12-29); the repository remains in design phase and is not a release module of the suite.
 
