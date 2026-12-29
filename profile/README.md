@@ -101,7 +101,7 @@ entry point for newcomers and deployers (see [Start Here](#start-here)).
 | [**NereidInference**](https://github.com/NereidAI/NereidInference) | Edge inference runtime — an EdgeX device service on field gateways: acquires streaming frames from RTSP/ONVIF/JPEG sources, supports vision, chat/VLM, and small-LLM workloads (`<1B` parameters; 0.5B / 0.6B / 0.8B / 1B class) through standards-based model servers (OpenVINO Model Server, Triton, vLLM, MindIE) over KServe gRPC v2 or OpenAI-compatible HTTP, decodes tensors via vendor-neutral model package descriptors, and publishes structured events to the EdgeX bus. Model packages built by NereidForge and delivered by NereidHorizon. |
 | **NereidFleet** | Robot fleet management — multi-robot task scheduling, traffic coordination, a live operations dashboard, and teleoperation, from wheeled AMRs to legged robots. |
 | [**NereidRobot**](https://github.com/NereidAI/NereidRobot) | On-robot runtime for wheeled AMRs and legged robots — local autonomy on the vehicle and a built-in EdgeX device service that reports robot state and accepts dispatched tasks from NereidFleet over the low-latency LAN. |
-| **NereidMobile** | The operator's window into NereidLink — mobile app and WeChat Mini Program: sign in through NereidIdentity, browse your devices' live telemetry and dashboards, lightweight time-series chart analysis, and alert delivery to your phone. |
+| **NereidMobile** *(commercial)* | The operator's window into NereidLink — mobile app and WeChat Mini Program: sign in through NereidIdentity, browse your devices' live telemetry and dashboards, lightweight time-series chart analysis, and alert delivery to your phone. Separately licensed; not part of the community edition (see [License & Support](#license--support)). |
 | [**NereidPilot**](https://github.com/NereidAI/NereidPilot) | Cloud planning and shared Plan contract — **design / contract phase**: defines **what to do**, the Plan envelope, Sage gate, audit parity, and the intended flow from business intents through NereidSage evaluation to NereidLink dispatch. Model access is planned via a cloud predictor list; no implementation is published yet. |
 | [**NereidAgent**](https://github.com/NereidAI/NereidAgent) | Edge execution — decides **how to do it**: an EdgeX App Service that executes approved Plans through the four Device Connect meta-tools, using local predictors only. No cloud model access, no re-planning. |
 | [**NereidSage**](https://github.com/NereidAI/NereidSage) | Deterministic decision gate — decides **whether it may be done**: an EdgeX App Service embedding the Zen decision engine (JDM) for auditable, versioned rule evaluation and decision support for agents. |
@@ -121,8 +121,9 @@ and NereidMobile is the operator's thin client. Above the data plane sits the ag
 **NereidPilot** (cloud — what to do; currently design/contract phase), **NereidAgent**
 (edge — how to do it), and **NereidSage** (deterministic gate — whether it may be done). Pilot
 owns the shared execution contract; Agent implements it with local predictors only, and every
-Plan passes Sage before dispatch. The commercial industry solutions sit on top of
-this open-source platform and are licensed separately.
+Plan passes Sage before dispatch. The commercial industry solutions and NereidMobile — the separately licensed
+operator client — sit alongside this open-source platform and are delivered
+under separate terms.
 
 The full architecture diagram — the commercial/open-source boundary, the WAN and field-LAN zones,
 line-style and legend semantics, and the external EdgeX and physical-device boxes — together with

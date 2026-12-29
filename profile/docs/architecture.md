@@ -7,7 +7,7 @@ the full diagram and its explanations, so they have a stable URL for discussions
 ## Full Architecture Diagram
 
 ```
-                                  Industry applications · domain solutions
+                                  Industry applications · domain solutions — commercial · separately licensed
 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
 ┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
 │ NereidFactory        │    │ NereidSentinel       │    │ NereidMedical        │
@@ -18,16 +18,23 @@ the full diagram and its explanations, so they have a stable URL for discussions
                                 consume platform via portal · SSO · gateway
            └───────────────────────────┴───────────────────────────┘
 
+                            Operator clients — commercial · separately licensed
+┌──────────────────────┐
+│ NereidMobile         │
+│ app · WeChat         │
+│ Mini Program         │
+└──────────────────────┘
+           │ consume platform via portal · SSO · gateway
+           ▼
                                    Private platform · cloud / central DC
-                            Commercial · enterprise-grade · separately licensed
 ════════════════════════════════════════════════════════════════════════════════════════════════════════════
                                  Open source · Apache-2.0 community edition
-┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
-│ NereidIdentity       │◀──▶│ NereidSphere         │◀───│ NereidMobile         │
-│ SSO · auth · RBAC    │    │ portal · gateway     │    │ app · WeChat         │
-│                      │    │ glue                 │    │ Mini Program         │
-└──────────────────────┘    └──────────────────────┘    └──────────────────────┘
-           │                           │                           │
+┌──────────────────────┐    ┌──────────────────────┐
+│ NereidIdentity       │◀──▶│ NereidSphere         │
+│ SSO · auth · RBAC    │    │ portal · gateway     │
+│                      │    │ glue                 │
+└──────────────────────┘    └──────────────────────┘
+           │                           │
            ├───────────────────────────┼───────────────────────────┼───────────────────────────┬
            │                           │                           │                           │
 ┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐    ┌──────────────────────┐
@@ -88,7 +95,7 @@ NereidEdge ── command_task / forwarder downlink relay ──▶ EdgeX core /
 NereidAgent ◀──▶ EdgeX core / message bus as an EdgeX App Service; Sage ↔ EdgeX uses the bus too
 ◀──▶ request / state / bus exchange; ▼▲ real-time low-latency LAN link (commands / state)
 ┈▶ WAN path: SSO · portal · management plane, telemetry mTLS, store-and-forward, and OTA
-◀ NereidMobile (app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
+ ◀ NereidMobile (operator client — commercial; app · WeChat Mini Program): telemetry · charts · alerts via NereidLink
 ▼ NereidEdge itself, apps and models distributed by NereidHorizon (OTA)
 ◆ NereidInference: streaming media and small LLMs (<1B; 0.5B / 0.6B / 0.8B / 1B class); decoded EdgeX events
 ◀── async structured events: NereidInference publishes decoded results back to EdgeX core / message bus
@@ -104,9 +111,11 @@ deliberately thin: NereidSphere provides the common portal, API gateway, and cro
 glue, while NereidIdentity owns authentication and access control. Neither duplicates a product's
 features, and both are optional for single-product deployments.
 
-NereidMobile is the thin client at the edge of the diagram: a mobile app and WeChat Mini Program
-that authenticates through NereidIdentity, reads device telemetry and dashboards from NereidLink,
-and delivers alerts — without running any domain logic of its own.
+NereidMobile is the operator's thin client, drawn as a standalone commercial node: a mobile app
+and WeChat Mini Program that authenticates through NereidIdentity, reads device telemetry and
+dashboards from NereidLink, and delivers alerts — without running any domain logic of its own.
+It is separately licensed and not part of the open-source community edition (owner decision,
+2026-12-29); the repository remains in design phase and is not a release module of the suite.
 
 NereidInference is the edge inference runtime: an EdgeX device service on each field gateway,
 it acquires camera frames (RTSP / ONVIF / JPEG), calls standards-based model servers
